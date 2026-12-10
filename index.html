@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Controle suas receitas, despesas, cartões e metas financeiras.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Meu Controle Financeiro</title>
+<style>
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--navy:#101827;--blue:#4361ee;--green:#159b72;--red:#df5965;--amber:#d89a27;--shadow:0 8px 24px #1720330d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;min-height:100vh;padding-bottom:90px}
+header{background:var(--navy);color:white;padding:22px 20px 25px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;font-size:18px;letter-spacing:.2px}.brand span{color:#83a1ff}.month{border:1px solid #ffffff35;background:#ffffff12;color:white;border-radius:12px;padding:8px 10px}
+.greeting{margin:24px 0 4px;color:#b8c3d5;font-size:13px}.balance-label{color:#c6cfdd;font-size:13px}.balance{font-size:34px;font-weight:800;letter-spacing:-1px;margin:2px 0 18px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.summary-card{background:#ffffff12;border:1px solid #ffffff18;border-radius:15px;padding:12px}.summary-card small{color:#c6cfdd}.summary-card strong{display:block;font-size:18px;margin-top:3px}
+main{padding:18px 16px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:13px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.quick button{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:12px 4px;color:var(--ink);box-shadow:var(--shadow);font-size:12px}.quick b{display:block;font-size:22px;margin-bottom:4px;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow);min-width:0}.card small{color:var(--muted)}.card strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}
+.progress{height:9px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:10px 0 6px}.progress i{display:block;height:100%;background:var(--green);border-radius:99px;width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow)}
+.tx{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.bubble{width:40px;height:40px;display:grid;place-items:center;background:#eef2ff;border-radius:13px;font-size:19px}.tx-info{flex:1;min-width:0}.tx-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx-info small{color:var(--muted)}.amount{font-weight:750;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));}.tabs-inner{display:flex;justify-content:space-around;width:min(100%,700px)}.tab{border:0;background:transparent;color:var(--muted);font-size:11px;padding:5px 12px;min-width:62px}.tab span{display:block;font-size:20px;margin-bottom:2px}.tab.active{color:var(--blue);font-weight:750}
+.view{display:none}.view.active{display:block}.primary{background:var(--blue);color:white;border:0;border-radius:12px;padding:11px 15px;font-weight:700}.secondary{background:#eef2ff;color:var(--blue);border:0;border-radius:11px;padding:9px 12px;font-weight:650}.danger{color:var(--red);background:#fff0f1;border:0;border-radius:10px;padding:8px 10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:white;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.filter{border:1px solid var(--line);border-radius:10px;background:white;padding:8px;color:var(--ink)}
+.empty{text-align:center;color:var(--muted);padding:25px 10px}.barrow{display:grid;grid-template-columns:88px 1fr 85px;gap:8px;align-items:center;margin:12px 0;font-size:13px}.bar{height:9px;background:#edf0f5;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.modal{position:fixed;inset:0;background:#10182780;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal.open{display:flex}.sheet{background:white;border-radius:22px 22px 16px 16px;padding:20px;width:min(100%,520px);max-height:90vh;overflow:auto}.sheet h2{margin:0 0 14px}.close{border:0;background:#f1f3f7;border-radius:50%;width:34px;height:34px}
+.note{background:#f5f7fb;border-radius:12px;padding:12px;color:var(--muted);font-size:12px;margin-top:12px}
+@media(min-width:760px){header{margin-top:18px;border-radius:24px;padding:28px 30px}.app{padding:0 18px 30px}main{padding:20px 8px}.tabs{position:sticky;bottom:0;border:1px solid var(--line);border-radius:16px;margin:20px auto;max-width:700px}.cards{gap:16px}.summary{max-width:520px}.quick{max-width:560px}}
+@media(max-width:420px){.cards{grid-template-columns:1fr 1fr}.quick{grid-template-columns:repeat(4,1fr)}.card strong{font-size:17px}.balance{font-size:30px}.tab{padding:5px 8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="top"><div class="brand">✦ Meu <span>Controle</span> Financeiro</div><button class="month" id="monthLabel" onclick="changeMonth()">Este mês ▾</button></div>
+ <div class="greeting" id="greeting">VISÃO GERAL</div><div class="balance-label">Saldo do mês</div><div class="balance" id="balance">R$ 0,00</div>
+ <div class="summary">
+  <div class="summary-card"><small>↗ Receitas</small><strong id="incomeTop">R$ 0,00</strong></div>
+  <div class="summary-card"><small>↘ Despesas</small><strong id="expenseTop">R$ 0,00</strong></div>
+ </div>
+</header>
+<main>
+<section class="view active" id="dashboard">
+ <div class="section-head"><h2>Acesso rápido</h2><span class="muted">Organize seu dinheiro</span></div>
+ <div class="quick">
+  <button onclick="openTx('income')"><b>＋</b>Receita</button>
+  <button onclick="openTx('expense')"><b>－</b>Despesa</button>
+  <button onclick="switchTab('cards')"><b>▣</b>Cartões</button>
+  <button onclick="switchTab('goals')"><b>◎</b>Metas</button>
+ </div>
+ <div class="section-head"><h2>Resumo financeiro</h2><span class="muted" id="periodCaption">Mês atual</span></div>
+ <div class="cards">
+  <div class="card"><small>Saldo disponível</small><strong id="balanceCard">R$ 0,00</strong></div>
+  <div class="card"><small>Contas pendentes</small><strong id="pendingCard">R$ 0,00</strong></div>
+  <div class="card"><small>Economizado</small><strong id="savedCard">R$ 0,00</strong></div>
+ </div>
+ <div class="section-head"><h2>Meta de economia</h2><button class="secondary" onclick="switchTab('goals')">Ver meta</button></div>
+ <div class="panel"><div class="row"><b id="goalName">Reserva de emergência</b><b id="goalPct">0%</b></div><div class="progress"><i id="goalProgress"></i></div><div class="row muted"><span id="goalCurrent">R$ 0,00 guardados</span><span id="goalTarget">Meta: R$ 200,00</span></div></div>
+ <div class="section-head"><h2>Últimas movimentações</h2><button class="secondary" onclick="switchTab('transactions')">Ver todas</button></div>
+ <div class="panel" id="recentList"><div class="empty">Suas movimentações aparecerão aqui.</div></div>
+</section>
+
+<section class="view" id="transactions">
+ <div class="section-head"><h2>Movimentações</h2><button class="primary" onclick="openTx()">＋ Adicionar</button></div>
+ <div class="row" style="margin-bottom:12px"><select class="filter" id="txFilter" onchange="renderTransactions()"><option value="all">Todas</option><option value="income">Receitas</option><option value="expense">Despesas</option></select><span class="muted" id="txCount"></span></div>
+ <div class="panel" id="allTransactions"><div class="empty">Nenhuma movimentação cadastrada.</div></div>
+</section>
+
+<section class="view" id="cards">
+ <div class="section-head"><h2>Cartões e contas</h2><button class="primary" onclick="openCard()">＋ Novo</button></div>
+ <div class="panel" id="cardList"><div class="empty">Cadastre seus cartões para acompanhar as faturas.</div></div>
+ <div class="note">Dica de segurança: não informe número completo do cartão, senha ou código de segurança. Cadastre apenas um apelido e o limite.</div>
+ <div class="section-head"><h2>Contas a pagar</h2><button class="secondary" onclick="openTx('expense')">＋ Lançar conta</button></div>
+ <div class="panel" id="billsList"><div class="empty">Suas contas aparecerão aqui.</div></div>
+</section>
+
+<section class="view" id="goals">
+ <div class="section-head"><h2>Metas e economia</h2><button class="primary" onclick="editGoal()">Editar meta</button></div>
+ <div class="panel">
+  <small class="muted">MINHA META PRINCIPAL</small><h2 id="goalTitle" style="margin:5px 0">Reserva de emergência</h2>
+  <div style="font-size:30px;font-weight:800" id="goalAmount">R$ 0,00</div><div class="muted" id="goalOf">de R$ 200,00</div>
+  <div class="progress"><i id="goalProgress2"></i></div><div class="row muted"><span id="goalPercent2">0% concluído</span><span id="goalRemaining">Faltam R$ 200,00</span></div>
+  <button class="primary" style="width:100%;margin-top:15px" onclick="openSaving()">＋ Registrar economia</button>
+ </div>
+ <div class="section-head"><h2>Dicas para acompanhar</h2></div>
+ <div class="panel"><p>• Registre suas despesas assim que acontecerem.</p><p>• Separe primeiro o valor que deseja guardar.</p><p>• Revise seus gastos no fim de cada mês.</p></div>
+</section>
+
+<section class="view" id="reports">
+ <div class="section-head"><h2>Relatórios</h2><span class="muted">Mês selecionado</span></div>
+ <div class="panel"><b>Receitas x despesas</b><div class="barrow"><span>Receitas</span><div class="bar"><i id="incomeBar"></i></div><b id="incomeReport">R$ 0</b></div><div class="barrow"><span>Despesas</span><div class="bar"><i id="expenseBar" style="background:var(--red)"></i></div><b id="expenseReport">R$ 0</b></div></div>
+ <div class="section-head"><h2>Despesas por categoria</h2></div><div class="panel" id="categoryReport"><div class="empty">Adicione despesas para gerar seu relatório.</div></div>
+ <div class="section-head"><h2>Dados e backup</h2></div><div class="panel"><p class="muted">Seus dados ficam salvos neste aparelho. Exporte uma cópia para guardar seu backup.</p><button class="secondary" onclick="exportCSV()">Exportar movimentações (CSV)</button> <button class="secondary" onclick="backup()">Baixar backup</button><div class="field"><label>Restaurar backup JSON</label><input type="file" id="restoreFile" accept=".json,application/json" onchange="restoreBackup(event)"></div></div>
+</section>
+</main>
+<nav class="tabs"><div class="tabs-inner">
+ <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>⌂</span>Início</button>
+ <button class="tab" data-tab="transactions" onclick="switchTab('transactions')"><span>⇄</span>Lançamentos</button>
+ <button class="tab" data-tab="cards" onclick="switchTab('cards')"><span>▣</span>Cartões</button>
+ <button class="tab" data-tab="goals" onclick="switchTab('goals')"><span>◎</span>Metas</button>
+ <button class="tab" data-tab="reports" onclick="switchTab('reports')"><span>▥</span>Relatórios</button>
+</div></nav>
+</div>
+
+<div class="modal" id="txModal"><div class="sheet">
+ <div class="row"><h2 id="txTitle">Nova movimentação</h2><button class="close" onclick="closeModal('txModal')">✕</button></div>
+ <form id="txForm">
+  <div class="field"><label>Tipo</label><select id="txType"><option value="expense">Despesa</option><option value="income">Receita</option></select></div>
+  <div class="field"><label>Descrição</label><input id="txDesc" placeholder="Ex.: mercado, salário..." required maxlength="70"></div>
+  <div class="formgrid"><div class="field"><label>Valor (R$)</label><input id="txValue" type="number" min=".01" step=".01" placeholder="0,00" required></div><div class="field"><label>Data</label><input id="txDate" type="date" required></div></div>
+  <div class="field"><label>Categoria</label><select id="txCategory"><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Salário</option><option>Compras</option><option>Contas</option><option>Outros</option></select></div>
+  <div class="field"><label>Status</label><select id="txStatus"><option value="paid">Pago/Recebido</option><option value="pending">Pendente</option></select></div>
+  <button class="primary" style="width:100%">Salvar movimentação</button>
+ </form>
+</div></div>
+
+<div class="modal" id="cardModal"><div class="sheet">
+ <div class="row"><h2>Novo cartão ou conta</h2><button class="close" onclick="closeModal('cardModal')">✕</button></div>
+ <form id="cardForm"><div class="field"><label>Apelido</label><input id="cardName" placeholder="Ex.: Cartão principal" required maxlength="40"></div>
+ <div class="formgrid"><div class="field"><label>Limite (R$)</label><input id="cardLimit" type="number" min="0" step=".01" placeholder="0,00"></div><div class="field"><label>Dia de vencimento</label><input id="cardDue" type="number" min="1" max="31" placeholder="10"></div></div>
+ <button class="primary" style="width:100%">Salvar</button></form>
+</div></div>
+
+<div class="modal" id="goalModal"><div class="sheet">
+ <div class="row"><h2>Editar meta</h2><button class="close" onclick="closeModal('goalModal')">✕</button></div>
+ <div class="field"><label>Nome da meta</label><input id="goalEditName" maxlength="45"></div><div class="field"><label>Valor desejado (R$)</label><input id="goalEditTarget" type="number" min="1" step=".01"></div>
+ <button class="primary" style="width:100%" onclick="saveGoal()">Salvar meta</button>
+</div></div>
+
+<div class="modal" id="savingModal"><div class="sheet">
+ <div class="row"><h2>Registrar economia</h2><button class="close" onclick="closeModal('savingModal')">✕</button></div>
+ <div class="field"><label>Quanto você guardou? (R$)</label><input id="savingValue" type="number" min=".01" step=".01" placeholder="0,00"></div>
+ <button class="primary" style="width:100%" onclick="saveSaving()">Adicionar à meta</button>
+</div></div>
+<script>
+const KEY='meuControleFinanceiro_v1';
+let data=loadData(), selectedMonth=new Date().toISOString().slice(0,7);
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{transactions:[],cards:[],goal:{name:'Reserva de emergência',target:200,saved:0}}}catch(e){return {transactions:[],cards:[],goal:{name:'Reserva de emergência',target:200,saved:0}}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const monthTx=()=>data.transactions.filter(t=>t.date.slice(0,7)===selectedMonth);
+const sum=(arr,type)=>arr.filter(t=>t.type===type&&t.status==='paid').reduce((a,t)=>a+Number(t.value),0);
+function render(){
+ const tx=monthTx(),inc=sum(tx,'income'),exp=sum(tx,'expense'),balance=inc-exp;
+ document.getElementById('balance').textContent=brl(balance);document.getElementById('balanceCard').textContent=brl(balance);
+ document.getElementById('incomeTop').textContent=brl(inc);document.getElementById('expenseTop').textContent=brl(exp);
+ document.getElementById('pendingCard').textContent=brl(tx.filter(t=>t.type==='expense'&&t.status==='pending').reduce((a,t)=>a+ +t.value,0));
+ document.getElementById('savedCard').textContent=brl(data.goal.saved);
+ document.getElementById('monthLabel').textContent=new Date(selectedMonth+'-02T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+' ▾';
+ document.getElementById('periodCaption').textContent=new Date(selectedMonth+'-02T12:00:00').toLocaleDateString('pt-BR',{month:'long'});
+ const pct=Math.min(100,data.goal.target?data.goal.saved/data.goal.target*100:0);
+ document.getElementById('goalName').textContent=data.goal.name;document.getElementById('goalTitle').textContent=data.goal.name;
+ document.getElementById('goalPct').textContent=Math.round(pct)+'%';document.getElementById('goalProgress').style.width=pct+'%';document.getElementById('goalProgress2').style.width=pct+'%';
+ document.getElementById('goalCurrent').textContent=brl(data.goal.saved)+' guardados';document.getElementById('goalTarget').textContent='Meta: '+brl(data.goal.target);
+ document.getElementById('goalAmount').textContent=brl(data.goal.saved);document.getElementById('goalOf').textContent='de '+brl(data.goal.target);
+ document.getElementById('goalPercent2').textContent=Math.round(pct)+'% concluído';document.getElementById('goalRemaining').textContent='Faltam '+brl(Math.max(0,data.goal.target-data.goal.saved));
+ const sorted=[...tx].sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById('recentList').innerHTML=sorted.length?sorted.slice(0,5).map(txHTML).join(''):'<div class="empty">Suas movimentações aparecerão aqui.</div>';
+ renderTransactions();renderCards();renderReports();
+}
+function txHTML(t){return `<div class="tx"><div class="bubble">${t.type==='income'?'↗':'↘'}</div><div class="tx-info"><b>${esc(t.desc)}</b><small>${esc(t.category)} · ${new Date(t.date+'T12:00:00').toLocaleDateString('pt-BR')} · ${t.status==='pending'?'Pendente':'Pago'}</small></div><div class="amount ${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'} ${brl(t.value)}</div><button class="danger" onclick="deleteTx('${t.id}')">✕</button></div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderTransactions(){const f=document.getElementById('txFilter')?.value||'all';let a=monthTx().filter(t=>f==='all'||t.type===f).sort((x,y)=>y.date.localeCompare(x.date));document.getElementById('txCount').textContent=a.length+' registro(s)';document.getElementById('allTransactions').innerHTML=a.length?a.map(txHTML).join(''):'<div class="empty">Nenhuma movimentação neste filtro.</div>'}
+function renderCards(){document.getElementById('cardList').innerHTML=data.cards.length?data.cards.map(c=>`<div class="tx"><div class="bubble">▣</div><div class="tx-info"><b>${esc(c.name)}</b><small>Vencimento dia ${c.due||'—'}</small></div><div class="amount">${brl(c.limit)}</div><button class="danger" onclick="deleteCard('${c.id}')">✕</button></div>`).join(''):'<div class="empty">Cadastre seus cartões para acompanhar as faturas.</div>';
+ const bills=monthTx().filter(t=>t.type==='expense'&&t.status==='pending');document.getElementById('billsList').innerHTML=bills.length?bills.map(txHTML).join(''):'<div class="empty">Nenhuma conta pendente cadastrada.</div>'}
+function renderReports(){let tx=monthTx(),inc=sum(tx,'income'),exp=sum(tx,'expense'),max=Math.max(inc,exp,1);document.getElementById('incomeBar').style.width=(inc/max*100)+'%';document.getElementById('expenseBar').style.width=(exp/max*100)+'%';document.getElementById('incomeReport').textContent=brl(inc);document.getElementById('expenseReport').textContent=brl(exp);
+ let cats={};tx.filter(t=>t.type==='expense'&&t.status==='paid').forEach(t=>cats[t.category]=(cats[t.category]||0)+Number(t.value));let entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);document.getElementById('categoryReport').innerHTML=entries.length?entries.map(([n,v])=>`<div class="barrow"><span>${esc(n)}</span><div class="bar"><i style="width:${v/(exp||1)*100}%"></i></div><b>${brl(v)}</b></div>`).join(''):'<div class="empty">Adicione despesas para gerar seu relatório.</div>'}
+function switchTab(tab){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));window.scrollTo({top:0,behavior:'smooth'})}
+function openTx(type){document.getElementById('txForm').reset();document.getElementById('txType').value=type||'expense';document.getElementById('txDate').value=new Date().toISOString().slice(0,10);document.getElementById('txModal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.getElementById('txForm').addEventListener('submit',e=>{e.preventDefault();data.transactions.push({id:crypto.randomUUID(),type:document.getElementById('txType').value,desc:document.getElementById('txDesc').value.trim(),value:Number(document.getElementById('txValue').value),date:document.getElementById('txDate').value,category:document.getElementById('txCategory').value,status:document.getElementById('txStatus').value});closeModal('txModal');persist()});
+function deleteTx(id){if(confirm('Excluir esta movimentação?')){data.transactions=data.transactions.filter(t=>t.id!==id);persist()}}
+function openCard(){document.getElementById('cardForm').reset();document.getElementById('cardModal').classList.add('open')}
+document.getElementById('cardForm').addEventListener('submit',e=>{e.preventDefault();data.cards.push({id:crypto.randomUUID(),name:document.getElementById('cardName').value.trim(),limit:Number(document.getElementById('cardLimit').value)||0,due:document.getElementById('cardDue').value});closeModal('cardModal');persist()});
+function deleteCard(id){if(confirm('Excluir este cartão?')){data.cards=data.cards.filter(c=>c.id!==id);persist()}}
+function editGoal(){document.getElementById('goalEditName').value=data.goal.name;document.getElementById('goalEditTarget').value=data.goal.target;document.getElementById('goalModal').classList.add('open')}
+function saveGoal(){let name=document.getElementById('goalEditName').value.trim(),target=Number(document.getElementById('goalEditTarget').value);if(!name||target<=0){alert('Informe um nome e um valor válido.');return}data.goal.name=name;data.goal.target=target;closeModal('goalModal');persist()}
+function openSaving(){document.getElementById('savingValue').value='';document.getElementById('savingModal').classList.add('open')}
+function saveSaving(){let v=Number(document.getElementById('savingValue').value);if(v<=0){alert('Informe um valor válido.');return}data.goal.saved+=v;closeModal('savingModal');persist()}
+function changeMonth(){let v=prompt('Digite o mês no formato AAAA-MM:',selectedMonth);if(v&&/^\d{4}-\d{2}$/.test(v)&&Number(v.slice(5))>=1&&Number(v.slice(5))<=12){selectedMonth=v;render()}}
+function exportCSV(){let rows=[['Tipo','Descrição','Valor','Data','Categoria','Status'],...data.transactions.map(t=>[t.type,t.desc,t.value,t.date,t.category,t.status])];let csv=rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\n');download('\ufeff'+csv,'movimentacoes.csv','text/csv;charset=utf-8')}
+function backup(){download(JSON.stringify(data,null,2),'backup-financeiro.json','application/json')}
+function download(content,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function restoreBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.transactions)||!d.goal)throw Error();data=d;persist();alert('Backup restaurado!')}catch(err){alert('Arquivo de backup inválido.')}};r.readAsText(file)}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
