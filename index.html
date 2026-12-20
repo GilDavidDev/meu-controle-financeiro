@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#101827">
 <meta name="description" content="Controle suas receitas, despesas, cartões e metas financeiras.">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>Meu Controle Financeiro</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--navy:#101827;--blue:#4361ee;--green:#159b72;--red:#df5965;--amber:#d89a27;--shadow:0 8px 24px #1720330d}
+[data-theme="dark"]{--bg:#0b1120;--panel:#131c31;--ink:#f1f5f9;--muted:#94a3b8;--line:#23304a;--navy:#070b14}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;min-height:100vh;padding-bottom:90px}
 header{background:var(--navy);color:white;padding:22px 20px 25px;border-radius:0 0 24px 24px}
@@ -28,6 +30,7 @@ main{padding:18px 16px}.section-head{display:flex;align-items:center;justify-con
 .empty{text-align:center;color:var(--muted);padding:25px 10px}.barrow{display:grid;grid-template-columns:88px 1fr 85px;gap:8px;align-items:center;margin:12px 0;font-size:13px}.bar{height:9px;background:#edf0f5;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
 .modal{position:fixed;inset:0;background:#10182780;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal.open{display:flex}.sheet{background:white;border-radius:22px 22px 16px 16px;padding:20px;width:min(100%,520px);max-height:90vh;overflow:auto}.sheet h2{margin:0 0 14px}.close{border:0;background:#f1f3f7;border-radius:50%;width:34px;height:34px}
 .note{background:#f5f7fb;border-radius:12px;padding:12px;color:var(--muted);font-size:12px;margin-top:12px}
+[data-theme="dark"] .tabs{background:#131c31ed}[data-theme="dark"] .sheet,[data-theme="dark"] .field input,[data-theme="dark"] .field select,[data-theme="dark"] .filter{background:#0f172a;color:var(--ink)}[data-theme="dark"] .sheet{color:var(--ink)}[data-theme="dark"] .bubble,[data-theme="dark"] .secondary{background:#1e2946}[data-theme="dark"] .danger{background:#3b1a22}[data-theme="dark"] .close{background:#22304c;color:var(--ink)}[data-theme="dark"] .note{background:#182238}[data-theme="dark"] .progress,[data-theme="dark"] .bar{background:#1e293b}
 @media(min-width:760px){header{margin-top:18px;border-radius:24px;padding:28px 30px}.app{padding:0 18px 30px}main{padding:20px 8px}.tabs{position:sticky;bottom:0;border:1px solid var(--line);border-radius:16px;margin:20px auto;max-width:700px}.cards{gap:16px}.summary{max-width:520px}.quick{max-width:560px}}
 @media(max-width:420px){.cards{grid-template-columns:1fr 1fr}.quick{grid-template-columns:repeat(4,1fr)}.card strong{font-size:17px}.balance{font-size:30px}.tab{padding:5px 8px}}
 </style>
@@ -35,7 +38,7 @@ main{padding:18px 16px}.section-head{display:flex;align-items:center;justify-con
 <body>
 <div class="app">
 <header>
- <div class="top"><div class="brand">✦ Meu <span>Controle</span> Financeiro</div><button class="month" id="monthLabel" onclick="changeMonth()">Este mês ▾</button></div>
+ <div class="top"><div class="brand">✦ Meu <span>Controle</span> Financeiro</div><div style="display:flex;gap:6px"><button class="month" onclick="toggleTheme()" title="Tema">🌓</button><button class="month" id="monthLabel" onclick="changeMonth()">Este mês ▾</button></div></div>
  <div class="greeting" id="greeting">VISÃO GERAL</div><div class="balance-label">Saldo do mês</div><div class="balance" id="balance">R$ 0,00</div>
  <div class="summary">
   <div class="summary-card"><small>↗ Receitas</small><strong id="incomeTop">R$ 0,00</strong></div>
@@ -185,6 +188,12 @@ function exportCSV(){let rows=[['Tipo','Descrição','Valor','Data','Categoria',
 function backup(){download(JSON.stringify(data,null,2),'backup-financeiro.json','application/json')}
 function download(content,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 function restoreBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.transactions)||!d.goal)throw Error();data=d;persist();alert('Backup restaurado!')}catch(err){alert('Arquivo de backup inválido.')}};r.readAsText(file)}
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('mcf_theme',t)}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')}
+applyTheme(localStorage.getItem('mcf_theme')||'light');
+const SUPABASE_URL='https://mdpdpdkmwnooeodsqdcj.supabase.co';
+const SUPABASE_ANON_KEY='COLE_SUA_ANON_KEY_AQUI';
+const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 render();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
