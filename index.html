@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#8ecbf7">
 <meta name="description" content="Controle suas receitas, despesas, cartões e metas financeiras.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>Meu Controle Financeiro</title>
 <style>
-:root{--bg:#f3f5f9;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--navy:#101827;--blue:#4361ee;--green:#159b72;--red:#df5965;--amber:#d89a27;--shadow:0 8px 24px #1720330d}
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--navy:#8ecbf7;--blue:#4361ee;--green:#159b72;--red:#df5965;--amber:#d89a27;--shadow:0 8px 24px #1720330d}
 [data-theme="dark"]{--bg:#0b1120;--panel:#131c31;--ink:#f1f5f9;--muted:#94a3b8;--line:#23304a;--navy:#070b14}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;min-height:100vh;padding-bottom:90px}
@@ -33,6 +34,14 @@ main{padding:18px 16px}.section-head{display:flex;align-items:center;justify-con
 [data-theme="dark"] .tabs{background:#131c31ed}[data-theme="dark"] .sheet,[data-theme="dark"] .field input,[data-theme="dark"] .field select,[data-theme="dark"] .filter{background:#0f172a;color:var(--ink)}[data-theme="dark"] .sheet{color:var(--ink)}[data-theme="dark"] .bubble,[data-theme="dark"] .secondary{background:#1e2946}[data-theme="dark"] .danger{background:#3b1a22}[data-theme="dark"] .close{background:#22304c;color:var(--ink)}[data-theme="dark"] .note{background:#182238}[data-theme="dark"] .progress,[data-theme="dark"] .bar{background:#1e293b}
 @media(min-width:760px){header{margin-top:18px;border-radius:24px;padding:28px 30px}.app{padding:0 18px 30px}main{padding:20px 8px}.tabs{position:sticky;bottom:0;border:1px solid var(--line);border-radius:16px;margin:20px auto;max-width:700px}.cards{gap:16px}.summary{max-width:520px}.quick{max-width:560px}}
 @media(max-width:420px){.cards{grid-template-columns:1fr 1fr}.quick{grid-template-columns:repeat(4,1fr)}.card strong{font-size:17px}.balance{font-size:30px}.tab{padding:5px 8px}}
+/* Tema claro: cabeçalho azul claro com textos escuros */
+:root:not([data-theme="dark"]) header{color:#0b2a4a}
+:root:not([data-theme="dark"]) .brand span{color:#1d4ed8}
+:root:not([data-theme="dark"]) .month{border-color:#0b2a4a40;background:#ffffff8c;color:#0b2a4a}
+:root:not([data-theme="dark"]) .greeting,:root:not([data-theme="dark"]) .balance-label,:root:not([data-theme="dark"]) .summary-card small{color:#1e3a5f}
+:root:not([data-theme="dark"]) .summary-card{background:#ffffff8c;border-color:#ffffffb3}
+:root:not([data-theme="dark"]) .summary-card strong{color:#0b2a4a}
+.sync-box{margin-bottom:20px}.sync-box .row{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -96,7 +105,8 @@ main{padding:18px 16px}.section-head{display:flex;align-items:center;justify-con
  <div class="section-head"><h2>Relatórios</h2><span class="muted">Mês selecionado</span></div>
  <div class="panel"><b>Receitas x despesas</b><div class="barrow"><span>Receitas</span><div class="bar"><i id="incomeBar"></i></div><b id="incomeReport">R$ 0</b></div><div class="barrow"><span>Despesas</span><div class="bar"><i id="expenseBar" style="background:var(--red)"></i></div><b id="expenseReport">R$ 0</b></div></div>
  <div class="section-head"><h2>Despesas por categoria</h2></div><div class="panel" id="categoryReport"><div class="empty">Adicione despesas para gerar seu relatório.</div></div>
- <div class="section-head"><h2>Dados e backup</h2></div><div class="panel"><p class="muted">Seus dados ficam salvos neste aparelho. Exporte uma cópia para guardar seu backup.</p><button class="secondary" onclick="exportCSV()">Exportar movimentações (CSV)</button> <button class="secondary" onclick="backup()">Baixar backup</button><div class="field"><label>Restaurar backup JSON</label><input type="file" id="restoreFile" accept=".json,application/json" onchange="restoreBackup(event)"></div></div>
+ <div class="section-head"><h2>Sincronização</h2></div><div class="panel sync-box"><p class="muted" id="contaTexto">Sem conta: os dados ficam só neste aparelho.</p><div class="row"><span class="muted" id="syncStatus"></span><button class="secondary" id="contaBtn" onclick="openAuth()">Entrar / criar conta</button></div></div>
+<div class="section-head"><h2>Dados e backup</h2></div><div class="panel"><p class="muted">Seus dados ficam salvos neste aparelho. Exporte uma cópia para guardar seu backup.</p><button class="secondary" onclick="exportCSV()">Exportar movimentações (CSV)</button> <button class="secondary" onclick="backup()">Baixar backup</button><div class="field"><label>Restaurar backup JSON</label><input type="file" id="restoreFile" accept=".json,application/json" onchange="restoreBackup(event)"></div></div>
 </section>
 </main>
 <nav class="tabs"><div class="tabs-inner">
@@ -138,11 +148,21 @@ main{padding:18px 16px}.section-head{display:flex;align-items:center;justify-con
  <div class="field"><label>Quanto você guardou? (R$)</label><input id="savingValue" type="number" min=".01" step=".01" placeholder="0,00"></div>
  <button class="primary" style="width:100%" onclick="saveSaving()">Adicionar à meta</button>
 </div></div>
+<div class="modal" id="authModal"><div class="sheet">
+ <div class="row"><h2>Sua conta</h2><button class="close" onclick="closeModal('authModal')">✕</button></div>
+ <div class="field"><label>E-mail</label><input id="authEmail" type="email" autocomplete="email"></div>
+ <div class="field"><label>Senha (mín. 6 caracteres)</label><input id="authSenha" type="password" autocomplete="current-password"></div>
+ <div class="formgrid"><button class="primary" onclick="entrarOuCriar(false)">Entrar</button><button class="secondary" onclick="entrarOuCriar(true)">Criar conta</button></div>
+ <p class="muted" id="authMsg"></p>
+</div></div>
 <script>
 const KEY='meuControleFinanceiro_v1';
-let data=loadData(), selectedMonth=new Date().toISOString().slice(0,7);
-function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{transactions:[],cards:[],goal:{name:'Reserva de emergência',target:200,saved:0}}}catch(e){return {transactions:[],cards:[],goal:{name:'Reserva de emergência',target:200,saved:0}}}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const hojeLocal=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const defaultData=()=>({transactions:[],cards:[],goal:{name:'Reserva de emergência',target:200,saved:0},updatedAt:new Date(0).toISOString()});
+function normalize(d){const base=defaultData();return{...base,...(d||{}),transactions:Array.isArray(d?.transactions)?d.transactions:[],cards:Array.isArray(d?.cards)?d.cards:[],goal:{...base.goal,...(d?.goal||{})}}}
+function loadData(){try{return normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){return defaultData()}}
+let data=loadData(), selectedMonth=hojeLocal().slice(0,7), syncTimer=null;
+function persist(){data.updatedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(data));render();agendarEnvio()}
 const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const monthTx=()=>data.transactions.filter(t=>t.date.slice(0,7)===selectedMonth);
 const sum=(arr,type)=>arr.filter(t=>t.type===type&&t.status==='paid').reduce((a,t)=>a+Number(t.value),0);
@@ -172,7 +192,7 @@ function renderCards(){document.getElementById('cardList').innerHTML=data.cards.
 function renderReports(){let tx=monthTx(),inc=sum(tx,'income'),exp=sum(tx,'expense'),max=Math.max(inc,exp,1);document.getElementById('incomeBar').style.width=(inc/max*100)+'%';document.getElementById('expenseBar').style.width=(exp/max*100)+'%';document.getElementById('incomeReport').textContent=brl(inc);document.getElementById('expenseReport').textContent=brl(exp);
  let cats={};tx.filter(t=>t.type==='expense'&&t.status==='paid').forEach(t=>cats[t.category]=(cats[t.category]||0)+Number(t.value));let entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);document.getElementById('categoryReport').innerHTML=entries.length?entries.map(([n,v])=>`<div class="barrow"><span>${esc(n)}</span><div class="bar"><i style="width:${v/(exp||1)*100}%"></i></div><b>${brl(v)}</b></div>`).join(''):'<div class="empty">Adicione despesas para gerar seu relatório.</div>'}
 function switchTab(tab){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));window.scrollTo({top:0,behavior:'smooth'})}
-function openTx(type){document.getElementById('txForm').reset();document.getElementById('txType').value=type||'expense';document.getElementById('txDate').value=new Date().toISOString().slice(0,10);document.getElementById('txModal').classList.add('open')}
+function openTx(type){document.getElementById('txForm').reset();document.getElementById('txType').value=type||'expense';document.getElementById('txDate').value=hojeLocal();document.getElementById('txModal').classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 document.getElementById('txForm').addEventListener('submit',e=>{e.preventDefault();data.transactions.push({id:crypto.randomUUID(),type:document.getElementById('txType').value,desc:document.getElementById('txDesc').value.trim(),value:Number(document.getElementById('txValue').value),date:document.getElementById('txDate').value,category:document.getElementById('txCategory').value,status:document.getElementById('txStatus').value});closeModal('txModal');persist()});
 function deleteTx(id){if(confirm('Excluir esta movimentação?')){data.transactions=data.transactions.filter(t=>t.id!==id);persist()}}
@@ -187,13 +207,40 @@ function changeMonth(){let v=prompt('Digite o mês no formato AAAA-MM:',selected
 function exportCSV(){let rows=[['Tipo','Descrição','Valor','Data','Categoria','Status'],...data.transactions.map(t=>[t.type,t.desc,t.value,t.date,t.category,t.status])];let csv=rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\n');download('\ufeff'+csv,'movimentacoes.csv','text/csv;charset=utf-8')}
 function backup(){download(JSON.stringify(data,null,2),'backup-financeiro.json','application/json')}
 function download(content,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-function restoreBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.transactions)||!d.goal)throw Error();data=d;persist();alert('Backup restaurado!')}catch(err){alert('Arquivo de backup inválido.')}};r.readAsText(file)}
+function restoreBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.transactions)||!d.goal)throw Error();data=normalize(d);persist();alert('Backup restaurado!')}catch(err){alert('Arquivo de backup inválido.')}};r.readAsText(file)}
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('mcf_theme',t)}
 function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')}
 applyTheme(localStorage.getItem('mcf_theme')||'light');
 const SUPABASE_URL='https://mdpdpdkmwnooeodsqdcj.supabase.co';
-const SUPABASE_ANON_KEY='COLE_SUA_ANON_KEY_AQUI';
-const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const SUPABASE_ANON_KEY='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';
+const sb=(window.supabase&&!SUPABASE_ANON_KEY.startsWith('COLE_'))?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+const TABELA='dados_financeiros';
+let sessao=null;
+const ms=t=>new Date(t).getTime();
+function setSync(msg){const el=document.getElementById('syncStatus');if(el)el.textContent=msg}
+function agendarEnvio(){if(!sb||!sessao)return;clearTimeout(syncTimer);syncTimer=setTimeout(enviarDados,800)}
+async function enviarDados(){if(!sb||!sessao)return;setSync('Sincronizando…');const{error}=await sb.from(TABELA).upsert({user_id:sessao.user.id,dados:data,atualizado_em:data.updatedAt});setSync(error?'Erro ao sincronizar':'Sincronizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}
+async function baixarDados(){if(!sb||!sessao)return;setSync('Buscando dados…');const{data:linha,error}=await sb.from(TABELA).select('dados,atualizado_em').eq('user_id',sessao.user.id).maybeSingle();if(error){setSync('Erro ao buscar dados');return}
+ if(linha&&ms(linha.atualizado_em)>ms(data.updatedAt)){data=normalize(linha.dados);data.updatedAt=linha.atualizado_em;localStorage.setItem(KEY,JSON.stringify(data));render();setSync('Atualizado do outro aparelho')}
+ else if(!linha||ms(linha.atualizado_em)<ms(data.updatedAt)){await enviarDados();return}
+ else setSync('Sincronizado')}
+async function iniciarSessao(){if(!sb){setSync('Sincronização indisponível');return}
+ const{data:s}=await sb.auth.getSession();sessao=s.session;atualizarConta();
+ sb.auth.onAuthStateChange((ev,novaSessao)=>{sessao=novaSessao;atualizarConta();if(ev==='SIGNED_IN')baixarDados()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)baixarDados()});
+ if(sessao)baixarDados()}
+function atualizarConta(){const b=document.getElementById('contaBtn'),t=document.getElementById('contaTexto');if(!b)return;
+ if(sessao){t.textContent='Conectado como '+sessao.user.email+'. Alterações aparecem nos seus aparelhos (vence a última alteração).';b.textContent='Sair';b.onclick=sair}
+ else{t.textContent='Sem conta: os dados ficam só neste aparelho.';b.textContent='Entrar / criar conta';b.onclick=openAuth}}
+function openAuth(){document.getElementById('authMsg').textContent='';document.getElementById('authModal').classList.add('open')}
+async function entrarOuCriar(criar){const email=document.getElementById('authEmail').value.trim(),senha=document.getElementById('authSenha').value,msg=document.getElementById('authMsg');
+ if(!sb){msg.textContent='Chave do Supabase não configurada no código.';return}
+ const r=criar?await sb.auth.signUp({email,password:senha}):await sb.auth.signInWithPassword({email,password:senha});
+ if(r.error){msg.textContent=r.error.message;return}
+ if(criar&&!r.data.session){msg.textContent='Conta criada. Confirme o e-mail e depois clique em Entrar.';return}
+ closeModal('authModal')}
+async function sair(){if(sb)await sb.auth.signOut();sessao=null;atualizarConta()}
+iniciarSessao();
 render();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
